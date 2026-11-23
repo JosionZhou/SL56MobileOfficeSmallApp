@@ -1,0 +1,168 @@
+<view class="page">
+  <view class="search-wrap">
+    <view class="search-box">
+      <icon class="search-icon" type="search" size="14"></icon>
+      <input
+        class="search-input"
+        type="text"
+        confirm-type="search"
+        placeholder="入仓单号 / 客户快递单号"
+        value="{{keyword}}"
+        bindinput="onKeywordInput"
+        bindconfirm="searchNow"
+      />
+      <view class="search-clear" wx:if="{{keyword.length > 0}}" bindtap="clearKeyword">清除</view>
+    </view>
+    <view class="filter-entry {{filtersOpen ? 'filter-entry-active' : ''}}" bindtap="toggleFilters">
+      高级查询
+    </view>
+  </view>
+
+  <view class="active-filter-bar" wx:if="{{!filtersOpen && activeFilters.length > 0}}">
+    <view class="active-filter-title">当前条件</view>
+    <scroll-view class="active-filter-scroll" scroll-x="true" enhanced="true" show-scrollbar="false">
+      <view class="active-filter-inner">
+        <view class="active-filter-chip" wx:for="{{activeFilters}}" wx:key="key">{{item.text}}</view>
+      </view>
+    </scroll-view>
+    <view class="active-filter-edit" bindtap="toggleFilters">修改</view>
+  </view>
+
+  <view class="filter-panel" wx:if="{{filtersOpen}}">
+    <view class="filter-row">
+      <view class="filter-label">创建日期</view>
+      <view class="date-range">
+        <picker mode="date" value="{{startDate}}" bindchange="onStartDateChange">
+          <view class="date-field">{{startDate || '开始日期'}}</view>
+        </picker>
+        <view class="date-separator">至</view>
+        <picker mode="date" value="{{endDate}}" bindchange="onEndDateChange">
+          <view class="date-field">{{endDate || '结束日期'}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="filter-row">
+      <view class="filter-label">预报类型</view>
+      <picker range="{{entryTypeOptions}}" range-key="name" value="{{entryTypeIndex}}" bindchange="onEntryTypeChange">
+        <view class="picker-field">{{entryTypeOptions[entryTypeIndex].name}}</view>
+      </picker>
+    </view>
+
+    <view class="filter-row filter-row-stack">
+      <view class="filter-label-line">
+        <view class="filter-label">客户</view>
+        <view class="filter-clear" wx:if="{{customerId}}" bindtap="clearCustomer">清除</view>
+      </view>
+      <input
+        class="filter-input"
+        placeholder="输入客户代码或名称"
+        value="{{customerKeyword}}"
+        bindinput="onCustomerKeywordInput"
+      />
+      <view class="option-list" wx:if="{{customerOptions.length > 0}}">
+        <view
+          class="option-item"
+          wx:for="{{customerOptions}}"
+          wx:key="Id"
+          data-index="{{index}}"
+          bindtap="selectCustomer"
+        >
+          <view class="option-name">{{item.Name}}</view>
+          <view class="option-code">{{item.ObjectNo}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="filter-row filter-row-stack">
+      <view class="filter-label-line">
+        <view class="filter-label">业务员 / 跟单员</view>
+        <view class="filter-clear" wx:if="{{employeeId}}" bindtap="clearEmployee">清除</view>
+      </view>
+      <input
+        class="filter-input"
+        placeholder="输入员工姓名"
+        value="{{employeeKeyword}}"
+        bindinput="onEmployeeKeywordInput"
+      />
+      <view class="option-list" wx:if="{{employeeOptions.length > 0}}">
+        <view
+          class="option-item"
+          wx:for="{{employeeOptions}}"
+          wx:key="Id"
+          data-index="{{index}}"
+          bindtap="selectEmployee"
+        >
+          <view class="option-name">{{item.Name}}</view>
+          <view class="option-code">{{item.ObjectNo}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="filter-actions">
+      <button class="filter-button filter-button-plain" bindtap="resetFilters">重置</button>
+      <button class="filter-button filter-button-primary" bindtap="applyFilters">确定</button>
+    </view>
+  </view>
+
+  <view class="result-summary" wx:if="{{!firstLoading}}">
+    <view>共 {{totalRecords}} 条</view>
+    <view wx:if="{{loading}}">查询中...</view>
+  </view>
+
+  <view class="forecast-list">
+    <view
+      class="forecast-card"
+      wx:for="{{result}}"
+      wx:key="ObjectId"
+      data-id="{{item.ObjectId}}"
+      bindtap="openDetail"
+    >
+      <view class="card-head">
+        <view class="object-no">{{item.ObjectNo}}</view>
+        <view class="status-pill {{item.Status === 1 ? 'status-done' : 'status-pending'}}">{{item.StatusName}}</view>
+      </view>
+      <view class="customer-line">
+        <view class="customer-name">{{item.CustomerName || '未知客户'}}</view>
+        <view class="customer-code">{{item.CustomerNo}}</view>
+      </view>
+      <view class="route-line">
+        <view>{{item.CountryName || '未设置国家'}}</view>
+        <view class="route-dot">·</view>
+        <view>{{item.ModeOfTransportName || '未设置运输方式'}}</view>
+      </view>
+      <view class="meta-grid">
+        <view class="meta-item">
+          <view class="meta-label">报价代码</view>
+          <view class="meta-value">{{item.CustomerPriceCode || '-'}}</view>
+        </view>
+        <view class="meta-item">
+          <view class="meta-label">件数 / 重量</view>
+          <view class="meta-value">{{item.Piece || 0}} 件 / {{item.Weight || '-'}} KG</view>
+        </view>
+        <view class="meta-item">
+          <view class="meta-label">预报类型</view>
+          <view class="meta-value">{{item.EntryTypeName}}</view>
+        </view>
+      </view>
+      <view class="express-line" wx:if="{{item.CustomerExpressNo}}">
+        客户快递单号：{{item.CustomerExpressNo}}
+      </view>
+      <view class="card-foot">
+        <view>{{item.CreateAtDisplay}}</view>
+        <view wx:if="{{item.TrackNumber}}">转单号：{{item.TrackNumber}}</view>
+        <view wx:elif="{{item.ForwardingDocumentCount > 0}}">随货资料 {{item.ForwardingDocumentCount}} 份</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:if="{{noData && !loading}}">
+    <view class="empty-title">没有找到订单预报</view>
+    <view class="empty-tip">请调整日期或搜索条件后重试</view>
+  </view>
+
+  <view class="load-more" wx:if="{{result.length > 0}}">
+    <view wx:if="{{loading}}">正在加载...</view>
+    <view wx:elif="{{!hasMore}}">暂无更多数据</view>
+  </view>
+</view>

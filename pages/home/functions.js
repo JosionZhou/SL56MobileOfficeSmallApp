@@ -110,6 +110,12 @@ Page({
         image: "noLoadTruck",
         showbadge: false,
         event: "bindingRoadImport"
+      },
+      {
+        name: "订单预报",
+        image: "receiveGoodsManifest",
+        showbadge: false,
+        event: "orderForecast"
       }
     ],
     count: 0
@@ -298,6 +304,11 @@ Page({
   expresssearch: function () {
     wx.navigateTo({
       url: '/pages/expresssearch/index',
+    })
+  },
+  orderForecast: function () {
+    wx.navigateTo({
+      url: '/pages/orderforecast/index',
     })
   },
   applyandapprove: function () {

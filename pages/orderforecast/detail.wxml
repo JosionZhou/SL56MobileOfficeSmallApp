@@ -1,0 +1,120 @@
+<view class="page">
+  <view class="loading-state" wx:if="{{loading && !item}}">正在加载...</view>
+  <view class="error-state" wx:elif="{{!item && !loading}}">
+    <view>详情加载失败</view>
+    <button class="retry-button" bindtap="retry">重试</button>
+  </view>
+
+  <block wx:if="{{item}}">
+    <view class="summary">
+      <view class="summary-head">
+        <view class="summary-title">{{item.ObjectNo}}</view>
+        <view class="status-pill {{item.Status === 1 ? 'status-done' : 'status-pending'}}">{{item.StatusName}}</view>
+      </view>
+      <view class="summary-customer">{{item.CustomerName || '未知客户'}} {{item.CustomerNo ? '(' + item.CustomerNo + ')' : ''}}</view>
+      <view class="summary-meta">
+        <view>{{item.EntryTypeName}}</view>
+        <view class="summary-dot">·</view>
+        <view>{{item.CreateAtDisplay}}</view>
+      </view>
+      <view class="summary-actions">
+        <button class="summary-button" bindtap="downloadLabel">下载入仓标签</button>
+        <button
+          class="summary-button summary-button-ghost"
+          wx:if="{{item.CustomerExpressNo}}"
+          data-value="{{item.CustomerExpressNo}}"
+          bindtap="copyValue"
+        >复制快递单号</button>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">基本信息</view>
+      <view class="info-cell">
+        <view class="info-label">客户</view>
+        <view class="info-value">{{item.CustomerName || '-'}}</view>
+      </view>
+      <view class="info-cell">
+        <view class="info-label">客户编码</view>
+        <view class="info-value">{{item.CustomerNo || '-'}}</view>
+      </view>
+      <view class="info-cell">
+        <view class="info-label">客户快递单号</view>
+        <view class="info-value info-value-wide">{{item.CustomerExpressNo || '-'}}</view>
+      </view>
+      <view class="info-cell">
+        <view class="info-label">创建时间</view>
+        <view class="info-value">{{item.CreateAtDisplay || '-'}}</view>
+      </view>
+      <view class="info-cell">
+        <view class="info-label">入仓状态</view>
+        <view class="info-value">{{item.StatusName || '-'}}</view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">运输与货物</view>
+      <view class="info-cell">
+        <view class="info-label">目的国家</view>
+        <view class="info-value">{{item.CountryName || '-'}}</view>
+      </view>
+      <view class="info-cell">
+        <view class="info-label">运输方式</view>
+        <view class="info-value">{{item.ModeOfTransportName || '-'}}</view>
+      </view>
+      <view class="info-cell">
+        <view class="info-label">报价代码</view>
+        <view class="info-value">{{item.CustomerPriceCode || '-'}}</view>
+      </view>
+      <view class="info-cell">
+        <view class="info-label">货物类型</view>
+        <view class="info-value">{{item.ContentTypeName || '-'}}</view>
+      </view>
+      <view class="info-cell">
+        <view class="info-label">件数</view>
+        <view class="info-value">{{item.Piece || 0}}</view>
+      </view>
+      <view class="info-cell">
+        <view class="info-label">预报重量</view>
+        <view class="info-value">{{item.WeightDisplay}}</view>
+      </view>
+      <view class="info-cell">
+        <view class="info-label">邮编</view>
+        <view class="info-value">{{item.PostalCode || '-'}}</view>
+      </view>
+      <view class="info-cell">
+        <view class="info-label">申报价值</view>
+        <view class="info-value">{{item.DeclaredValueDisplay}}</view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">货物属性</view>
+      <view class="attribute-list" wx:if="{{attributes.length > 0}}">
+        <view class="attribute-tag" wx:for="{{attributes}}" wx:key="*this">{{item}}</view>
+      </view>
+      <view class="empty-inline" wx:else>无特殊货物属性</view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">随货资料</view>
+      <view
+        class="document-item"
+        wx:for="{{item.Documents}}"
+        wx:key="ObjectId"
+      >
+        <view class="document-main">
+          <view class="document-name">{{item.FileName}}</view>
+          <view class="document-meta">
+            {{item.AttachmentTypeName || '随货资料'}} · {{item.SizeDisplay}} · {{item.CreateAtDisplay}}
+          </view>
+        </view>
+        <view class="document-actions">
+          <view class="document-action" data-id="{{item.ObjectId}}" data-name="{{item.FileName}}" bindtap="previewDocument">查看</view>
+          <view class="document-action" data-id="{{item.ObjectId}}" data-name="{{item.FileName}}" bindtap="downloadDocument">下载</view>
+        </view>
+      </view>
+      <view class="empty-inline" wx:if="{{!item.Documents || item.Documents.length === 0}}">暂无随货资料</view>
+    </view>
+  </block>
+</view>

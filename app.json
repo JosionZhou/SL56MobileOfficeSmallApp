@@ -9,6 +9,8 @@
         "pages/actions/scanstation",
         "pages/expresssearch/index",
         "pages/expresssearch/detail",
+        "pages/orderforecast/index",
+        "pages/orderforecast/detail",
         "pages/integrate/index",
         "pages/integrate/applyforadd",
         "pages/integrate/applyforminus",
