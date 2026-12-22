@@ -1,4 +1,4 @@
-// pages/login/index.js
+﻿// pages/login/index.js
 var app = getApp()
 Page({
 
@@ -199,6 +199,8 @@ Page({
     var authCallback = function () {
       wx.hideLoading();
       app.globalData.id = wx.getStorageSync("id");
+      // 冷启动沿用登录凭证时不会再次执行 OAuth，切换账号仍需带上当前微信身份。
+      app.globalData.openId = wx.getStorageSync("OpenId");
       app.globalData.isLogin=true;
       var nameInfo = wx.getStorageSync("nameInfo");
       var stationName = wx.getStorageSync("stationName");
@@ -320,45 +322,41 @@ Page({
     }, 2000);
   },
   changeAccount: function () {
-    var main=this;
+    var main = this;
     wx.showModal({
       title: '提示',
       content: '是否切换账号',
       success: function (res) {
-        if (res.confirm) {
-          wx.showLoading({
-            title: '请稍后',
-          });
-          var data = {
-            url: app.globalData.serverAddress + "/BusinessCard/Unbind?id=" + app.globalData.id,
-            success: function (res) {
-              wx.hideLoading();
-              if (res) {
-                wx.removeStorageSync("ASPSESSID");//移除保存的会话id
-                wx.removeStorageSync("ASPAUTH");//移除保存的凭证
-                app.globalData.isLogin = false;
-                main.setData({
-                  isLogin: false
-                });
-              } else {
-                wx.showModal({
-                  title: "解绑失败",
-                  showCancel: false
-                })
-              }
-
-            },
-            fail: function (res) {
-              wx.hideLoading();
-              wx.showModal({
-                title: "操作异常",
-                content: res,
-                showCancel: false
-              })
+        if (!res.confirm) return;
+        wx.showLoading({ title: '请稍后', mask: true });
+        app.NetRequest({
+          url: app.globalData.serverAddress + "/Account/UnbindMobileOffice",
+          method: "POST",
+          success: function (unbound) {
+            if (unbound !== true) {
+              wx.showModal({ title: "解绑失败", showCancel: false });
+              return;
             }
-          };
-          app.NetRequest(data);
-        }
+            // OpenId 属于当前微信，保留给下一位登录的员工重新绑定。
+            ["ASPSESSID", "ASPAUTH", "id", "nameInfo", "stationName"].forEach(function (key) {
+              wx.removeStorageSync(key);
+            });
+            app.globalData.header = null;
+            app.globalData.id = null;
+            app.globalData.isLogin = false;
+            main.setData({ isLogin: false, userName: "", password: "", nameInfo: "", stationName: "" });
+          },
+          fail: function () {
+            wx.showModal({ title: "解绑失败", showCancel: false });
+          },
+          complete: function (res) {
+            wx.hideLoading();
+            // NetRequest 只把 HTTP 错误交给 fail，网络中断在 complete 中提示。
+            if (!res.statusCode) {
+              wx.showModal({ title: "网络异常，请重试", showCancel: false });
+            }
+          }
+        });
       }
     });
   },
